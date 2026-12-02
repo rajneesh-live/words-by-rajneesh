@@ -7,7 +7,7 @@
   
   <!-- PWA Manifest & Meta Tags -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#e65100">
+  <meta name="theme-color" content="#e65100" id="theme-color-meta">
   <link rel="apple-touch-icon" href="icon.svg">
   
   <style>
@@ -23,8 +23,19 @@
       --radius: 12px;
     }
 
+    [data-theme="dark"] {
+      --bg: #121212;
+      --surface: #1e1e1e;
+      --primary: #ff6d00;
+      --primary-light: #3e2723;
+      --text-main: #e0e0e0;
+      --text-muted: #9e9e9e;
+      --border: #333333;
+      --shadow-floating: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body { font-family: 'Noto Sans Devanagari', system-ui, sans-serif; background: var(--bg); color: var(--text-main); line-height: 1.7; overflow-x: hidden; }
+    body { font-family: 'Noto Sans Devanagari', system-ui, sans-serif; background: var(--bg); color: var(--text-main); line-height: 1.7; overflow-x: hidden; transition: background 0.3s ease, color 0.3s ease; }
     
     /* Layouts */
     .hidden { display: none !important; }
@@ -64,15 +75,17 @@
     
     /* Minimal Buttons */
     .btn-icon { background: transparent; border: none; color: var(--text-main); cursor: pointer; padding: 0.6rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
-    .btn-icon:active, .btn-icon:hover { background: rgba(0,0,0,0.05); }
+    .btn-icon:active, .btn-icon:hover { background: rgba(255,255,255,0.08); }
     
     .btn { padding: 0.8rem 1.2rem; border-radius: 50px; border: 1px solid var(--border); cursor: pointer; font-size: 1rem; font-weight: 500; background: var(--surface); transition: 0.2s; color: var(--text-main); width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
     .btn:active { background: var(--bg); }
     .btn-primary { background: var(--primary); color: white; border-color: var(--primary); }
     .btn-primary:active { background: #d84c00; }
+    [data-theme="dark"] .btn-primary:active { background: #e65100; }
     
     /* Headers & Content */
     .reader-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--border); }
+    [data-theme="dark"] .reader-header { background: rgba(30, 30, 30, 0.9); }
     .reader-title { font-weight: 600; font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 65%; text-align: center; }
     .reader-content { padding: 2rem 1.2rem 9rem; max-width: 800px; margin: 0 auto; font-size: 1.15rem; flex: 1; width: 100%; }
     
@@ -84,6 +97,7 @@
     /* Highlight Styling */
     mark { background: var(--primary-light); color: var(--primary); font-weight: bold; border-radius: 4px; padding: 2px 4px; transition: all 0.3s ease; }
     mark.active { background: var(--primary); color: white; box-shadow: 0 0 0 4px rgba(230, 81, 0, 0.2); }
+    [data-theme="dark"] mark.active { box-shadow: 0 0 0 4px rgba(255, 109, 0, 0.3); }
     
     /* Floating Navs & Banners */
     .floating-nav { position: fixed; bottom: 90px; right: 1rem; display: flex; flex-direction: column; gap: 0.5rem; z-index: 20; }
@@ -100,6 +114,7 @@
     
     /* Resume Scroll Banner */
     .resume-banner { position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%); background: var(--surface); padding: 0.5rem 0.5rem 0.5rem 1.2rem; border-radius: 50px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); border: 1px solid var(--border); display: flex; align-items: center; gap: 1rem; z-index: 30; width: max-content; max-width: 90%; transition: opacity 0.3s ease, transform 0.3s ease; }
+    [data-theme="dark"] .resume-banner { box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
     .btn-text { background: var(--primary-light); color: var(--primary); border: none; font-weight: 600; padding: 0.5rem 1rem; border-radius: 50px; cursor: pointer; font-size: 0.9rem; transition: transform 0.1s; }
     .btn-text:active { transform: scale(0.95); }
     .btn-icon-small { background: transparent; border: none; color: var(--text-muted); padding: 0.4rem; border-radius: 50%; display: flex; cursor: pointer; }
@@ -117,6 +132,7 @@
     }
     
     .error-banner { padding: 1rem; background: #ffebee; color: #c62828; text-align: center; font-weight: 500; font-size: 0.9rem; }
+    [data-theme="dark"] .error-banner { background: #3e2723; color: #ef5350; }
   </style>
 </head>
 <body>
@@ -128,6 +144,9 @@
   <!-- HOME VIEW -->
   <div id="home-view" class="view-container">
     <div class="corner-menu-right">
+      <button class="btn-icon" id="dark-mode-toggle" onclick="toggleDarkMode()" aria-label="Toggle dark mode" style="margin-right: 0.25rem;">
+        <svg id="dark-mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
       <button class="btn-icon" onclick="switchView('faq-view')" aria-label="Help">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
       </button>
@@ -318,6 +337,34 @@
     const status = document.getElementById('db-status');
     if(status) status.innerText = 'App Error: ' + e.message;
   });
+
+  // --- Dark Mode ---
+  const DARK_MODE_KEY = 'oshReaderDarkMode';
+
+  function applyDarkMode(enabled) {
+    document.documentElement.setAttribute('data-theme', enabled ? 'dark' : 'light');
+    const meta = document.getElementById('theme-color-meta');
+    if (meta) meta.content = enabled ? '#121212' : '#e65100';
+    const icon = document.getElementById('dark-mode-icon');
+    if (icon) {
+      icon.innerHTML = enabled
+        ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    }
+  }
+
+  window.toggleDarkMode = () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const enabled = !isDark;
+    localStorage.setItem(DARK_MODE_KEY, enabled ? '1' : '0');
+    applyDarkMode(enabled);
+  };
+
+  (function initDarkMode() {
+    const stored = localStorage.getItem(DARK_MODE_KEY);
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyDarkMode(stored === '1' || (stored !== '0' && prefersDark));
+  })();
 </script>
 
 <script type="module">
@@ -611,7 +658,7 @@
       loadSessions();
     } catch (e) {
       document.getElementById('db-status').innerText = `Error: ${e.message}`;
-      document.getElementById('db-status').style.color = '#c62828';
+      document.getElementById('db-status').style.color = document.documentElement.getAttribute('data-theme') === 'dark' ? '#ef5350' : '#c62828';
     }
   };
 
