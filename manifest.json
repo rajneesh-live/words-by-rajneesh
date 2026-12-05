@@ -4,8 +4,8 @@
   "description": "Lightning-fast offline reader for Osho discourses.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f8f9fa",
-  "theme_color": "#e65100",
+  "background_color": "#fdf6ec",
+  "theme_color": "#bf5f00",
   "icons": [
     {
       "src": "icon.svg",
